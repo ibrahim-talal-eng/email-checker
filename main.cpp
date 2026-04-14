@@ -1,9 +1,9 @@
 #include <iostream>
 #include <string>
-#include <stdexcept>
 #include <map>
+#include <stdexcept>
 #include "utils.hpp"
-
+#include "bcrypt/BCrypt.hpp"
 
 int main() {
     std::map<std::string, std::string> users;
@@ -11,17 +11,16 @@ int main() {
     int choice;
 
     while (true) {
-        std::cout << "\nMENU\n";
         if (!isLoggedIn) {
-            std::cout << "1. Sign up\n2. Login\n";
+            std::cout << "\n1. Sign up\n2. Login\n3. Exit\nChoice: ";
         } else {
-            std::cout << "3. Logout\n";
+            std::cout << "\n1. Logout\n2. Exit\nChoice: ";
         }
-        std::cout << "4. Exit\nChoice: ";
-        std::cin >> choice;
+
+        if (!(std::cin >> choice)) break;
         std::cin.ignore();
 
-        if (choice == 1 && !isLoggedIn) {
+        if (!isLoggedIn && choice == 1) {
             std::string email, password;
             while (true) {
                 std::cout << "Enter email: ";
@@ -35,28 +34,28 @@ int main() {
             }
             std::cout << "Enter password: ";
             std::getline(std::cin, password);
-            users[email] = password;
-            std::cout << "Sign up successful!\n";
 
-        } else if (choice == 2 && !isLoggedIn) {
+            users[email] = BCrypt::generateHash(password);
+            std::cout << "Sign up successful\n";
+
+        } else if (!isLoggedIn && choice == 2) {
             std::string email, password;
             std::cout << "Enter email: ";
             std::getline(std::cin, email);
             std::cout << "Enter password: ";
             std::getline(std::cin, password);
 
-            if (users.count(email) && users[email] == password) {
+            if (users.count(email) && BCrypt::validatePassword(password, users[email])) {
                 isLoggedIn = true;
-                std::cout << "Login successful!\n";
+                std::cout << "Login successful\n";
             } else {
-                std::cout << "Invalid credentials.\n";
+                std::cout << "Invalid credentials\n";
             }
 
-        } else if (choice == 3 && isLoggedIn) {
+        } else if (isLoggedIn && choice == 1) {
             isLoggedIn = false;
             std::cout << "Logged out.\n";
-
-        } else if (choice == 4) {
+        } else if (choice == 3 || (isLoggedIn && choice == 2)) {
             break;
         }
     }
